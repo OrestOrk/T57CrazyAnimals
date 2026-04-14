@@ -1,9 +1,9 @@
+// Enums.cs (окремий файл)
 public enum PlayerType
 {
     Player1,
     Player2
 }
-
 
 public enum UnitType
 {
@@ -15,4 +15,14 @@ public enum UnitType
     Tiger = 6,
     Lion = 7,
     Elephant = 8
+}
+
+public enum TileType
+{
+    Normal,
+    Water,
+    Trap_Player1,
+    Trap_Player2,
+    Base_Player1,
+    Base_Player2
 }

@@ -1,30 +1,69 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class GameController : MonoBehaviour
 {
     [Header("Board")]
-    [SerializeField] private Board board;
+    [SerializeField] private Board _board;
 
-    private PlayerType _currentPlayer;
-    private Unit _selectedUnit;
+    [Header("Captured Zones")]
+    [SerializeField] private CapturedZone _capturedZonePlayer1;
+    [SerializeField] private CapturedZone _capturedZonePlayer2;
 
-    private readonly Vector2Int[] _dirs =
+    private readonly List<UnitСontroller> _allUnits = new();
+
+    private PlayerType _currentPlayer = PlayerType.Player1;
+    private UnitСontroller _selectedUnit;
+
+    private CombatSystem _combatSystem;
+    private MovementSystem _movementSystem;
+
+    private void Awake()
     {
-        Vector2Int.up,
-        Vector2Int.down,
-        Vector2Int.left,
-        Vector2Int.right
-    };
+        _allUnits.AddRange(FindObjectsOfType<UnitСontroller>());
+    }
 
     private void Start()
     {
-        _currentPlayer = PlayerType.Player1;
+        _board.Initialize(this);
+
+        _combatSystem = new CombatSystem(_capturedZonePlayer1, _capturedZonePlayer2);
+        _movementSystem = new MovementSystem(_board, _combatSystem);
+
+        InitializeAllUnits();
+        ResetGame();
     }
 
-    public void OnUnitClicked(Unit unit)
+    private void InitializeAllUnits()
     {
-        if (unit.Owner != _currentPlayer)
-            return;
+        foreach (var unit in _allUnits)
+        {
+            if (unit == null || unit.CurrentTile == null) continue;
+            unit.Init(this, unit.CurrentTile.Position, unit.CurrentTile);
+        }
+    }
+
+    public void ResetGame()
+    {
+        foreach (var unit in _allUnits)
+            unit?.Reset();
+
+        _capturedZonePlayer1.Clear();
+        _capturedZonePlayer2.Clear();
+
+        _currentPlayer = PlayerType.Player1;
+        _selectedUnit = null;
+
+        _board.ClearHighlights();
+
+        Debug.Log("Game reset done");
+    }
+
+    // ================= INPUT =================
+
+    public void OnUnitClicked(UnitСontroller unit)
+    {
+        if (unit.Owner != _currentPlayer) return;
 
         _selectedUnit = unit;
         ShowMoves(unit);
@@ -32,75 +71,48 @@ public class GameController : MonoBehaviour
 
     public void OnTileClicked(Tile tile)
     {
-        if (_selectedUnit == null)
-            return;
+        if (_selectedUnit == null) return;
 
-        if (!IsValidMove(_selectedUnit, tile))
-            return;
+        // Знову ж таки, беремо правила з MovementSystem
+        var moves = _movementSystem.GetPossibleMoves(_selectedUnit);
 
-        Move(_selectedUnit, tile);
-    }
+        if (!moves.Contains(tile)) return;
 
-    private bool IsValidMove(Unit unit, Tile tile)
-    {
-        Vector2Int diff = tile.Position - unit.Position;
-
-        // тільки 1 клітинка по горизонталі/вертикалі
-        if (Mathf.Abs(diff.x) + Mathf.Abs(diff.y) != 1)
-            return false;
-
-        if (tile.CurrentUnit == null)
-            return true;
-
-        return unit.CanCapture(tile.CurrentUnit);
-    }
-
-    private void Move(Unit unit, Tile targetTile)
-    {
-        var fromTile = board.GetTile(unit.Position);
-
-        // якщо є ворог — захоплюємо
-        if (targetTile.CurrentUnit != null)
+        _movementSystem.Move(_selectedUnit, tile, () =>
         {
-            var enemy = targetTile.CurrentUnit;
+            ApplyTrapEffect(_selectedUnit, tile);
+            CheckForWin(_selectedUnit, tile);
 
-            if (!unit.CanCapture(enemy))
-                return;
-
-            Destroy(enemy.gameObject);
-        }
-
-        fromTile.SetUnit(null);
-        targetTile.SetUnit(unit);
-
-        board.ClearHighlights();
-
-        unit.MoveTo(targetTile.transform.position, 0.3f, () =>
-        {
+            _board.ClearHighlights(); // 🔥 тепер 100% завжди
             SwitchTurn();
         });
     }
 
-    private void ShowMoves(Unit unit)
+    // ================= MOVES =================
+
+    private void ShowMoves(UnitСontroller unit)
     {
-        board.ClearHighlights();
+        _board.ClearHighlights();
 
-        foreach (var dir in _dirs)
-        {
-            var pos = unit.Position + dir;
-
-            if (!board.IsInside(pos))
-                continue;
-
-            var tile = board.GetTile(pos);
-
-            if (tile.CurrentUnit == null ||
-                unit.CanCapture(tile.CurrentUnit))
-            {
-                tile.Highlight(true);
-            }
-        }
+        // Викликаємо метод з СИСТЕМИ, а не локальний
+        foreach (var tile in _movementSystem.GetPossibleMoves(unit)) 
+            tile.Highlight(true);
     }
+
+    private List<Tile> GetPossibleMoves(UnitСontroller unit)
+    {
+        var result = new List<Tile>();
+
+        foreach (var n in unit.CurrentTile.Neighbors)
+        {
+            if (n.CurrentUnitСontroller == null || n.CurrentUnitСontroller.Owner != unit.Owner)
+                result.Add(n);
+        }
+
+        return result;
+    }
+
+    // ================= GAME FLOW =================
 
     private void SwitchTurn()
     {
@@ -109,5 +121,23 @@ public class GameController : MonoBehaviour
         _currentPlayer = _currentPlayer == PlayerType.Player1
             ? PlayerType.Player2
             : PlayerType.Player1;
+    }
+
+    private void ApplyTrapEffect(UnitСontroller unit, Tile tile)
+    {
+        bool weakened =
+            (tile.Type == TileType.Trap_Player1 && unit.Owner == PlayerType.Player2) ||
+            (tile.Type == TileType.Trap_Player2 && unit.Owner == PlayerType.Player1);
+
+        unit.SetWeakened(weakened);
+    }
+
+    private void CheckForWin(UnitСontroller unit, Tile tile)
+    {
+        if ((tile.Type == TileType.Base_Player1 && unit.Owner == PlayerType.Player2) ||
+            (tile.Type == TileType.Base_Player2 && unit.Owner == PlayerType.Player1))
+        {
+            Debug.Log($"WIN: {unit.Owner}");
+        }
     }
 }
