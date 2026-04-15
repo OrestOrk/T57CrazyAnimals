@@ -26,3 +26,23 @@ public enum TileType
     Base_Player1,
     Base_Player2
 }
+
+public enum UnitState
+{
+    Board,
+    Captured,
+    InTrap
+}
+
+public enum BotDifficulty
+{
+    Easy,   // повністю випадковий
+    Medium,  // можна розширити пізніше
+    Hard
+}
+
+public enum GameMode
+{
+    PvP,
+    PvE
+}

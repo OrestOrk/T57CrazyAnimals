@@ -1,8 +1,9 @@
 using UnityEngine;
 using System.Collections.Generic;
-
+using System;
 public class GameController : MonoBehaviour
 {
+    public static event Action<PlayerType> OnTurnChanged;
     [Header("Board")]
     [SerializeField] private Board _board;
 
@@ -10,17 +11,23 @@ public class GameController : MonoBehaviour
     [SerializeField] private CapturedZone _capturedZonePlayer1;
     [SerializeField] private CapturedZone _capturedZonePlayer2;
 
-    private readonly List<UnitСontroller> _allUnits = new();
+    [Header("Game Mode & Bot")]
+    [SerializeField] private GameMode _gameMode = GameMode.PvP;
+    [SerializeField] private BotAI _botAI;                    // ← присвой в Inspector
+
+    private readonly List<UnitController> _allUnits = new();
 
     private PlayerType _currentPlayer = PlayerType.Player1;
-    private UnitСontroller _selectedUnit;
-
+    private UnitController _selectedUnit;
+    
     private CombatSystem _combatSystem;
     private MovementSystem _movementSystem;
 
+    private bool _isBotThinking; // на всяк випадок
+
     private void Awake()
     {
-        _allUnits.AddRange(FindObjectsOfType<UnitСontroller>());
+        _allUnits.AddRange(FindObjectsOfType<UnitController>());
     }
 
     private void Start()
@@ -31,6 +38,10 @@ public class GameController : MonoBehaviour
         _movementSystem = new MovementSystem(_board, _combatSystem);
 
         InitializeAllUnits();
+
+        if (_botAI != null)
+            _botAI.Initialize(this, _movementSystem);
+
         ResetGame();
     }
 
@@ -43,6 +54,13 @@ public class GameController : MonoBehaviour
         }
     }
 
+    public void SetGameMode(GameMode mode)
+    {
+        _gameMode = mode;
+        Debug.Log($"Game mode changed to: {_gameMode}");
+        ResetGame();
+    }
+    
     public void ResetGame()
     {
         foreach (var unit in _allUnits)
@@ -59,38 +77,101 @@ public class GameController : MonoBehaviour
         Debug.Log("Game reset done");
     }
 
-    // ================= INPUT =================
-
-    public void OnUnitClicked(UnitСontroller unit)
+    public void OnUnitClicked(UnitController unit)
     {
-        if (unit.Owner != _currentPlayer) return;
+        if (unit == null || !unit.CanBeControlledBy(_currentPlayer))
+            return;
+
+        if (_gameMode == GameMode.PvE && _currentPlayer == PlayerType.Player2)
+            return;
 
         _selectedUnit = unit;
-        ShowMoves(unit);
+
+        if (unit.State == UnitState.Captured)
+        {
+            ShowTrapPlacement(unit);
+        }
+        else
+        {
+            ShowMoves(unit);
+        }
+
+        unit.UnitSelected();
+    }
+    
+    //NEW CAPTURE SYSTEM
+    private void ShowTrapPlacement(UnitController unit)
+    {
+        _board.ClearHighlights();
+
+        foreach (var tile in _board.Titles)
+        {
+            bool isMyTrap =
+                (_currentPlayer == PlayerType.Player1 && tile.Type == TileType.Trap_Player1) ||
+                (_currentPlayer == PlayerType.Player2 && tile.Type == TileType.Trap_Player2);
+
+            if (isMyTrap && tile.CurrentUnitСontroller == null)
+            {
+                tile.Highlight(true);
+            }
+        }
     }
 
     public void OnTileClicked(Tile tile)
     {
+        if (_gameMode == GameMode.PvE && _currentPlayer == PlayerType.Player2)//new bot system
+            return;
+        
         if (_selectedUnit == null) return;
 
-        // Знову ж таки, беремо правила з MovementSystem
+        // 🔥 якщо юніт був захоплений
+        if (_selectedUnit.State == UnitState.Captured)
+        {
+            TryPlaceCapturedUnit(tile);
+            return;
+        }
+
         var moves = _movementSystem.GetPossibleMoves(_selectedUnit);
 
         if (!moves.Contains(tile)) return;
 
         _movementSystem.Move(_selectedUnit, tile, () =>
         {
-            ApplyTrapEffect(_selectedUnit, tile);
+            //ApplyTrapEffect(_selectedUnit, tile);
             CheckForWin(_selectedUnit, tile);
 
-            _board.ClearHighlights(); // 🔥 тепер 100% завжди
+            _board.ClearHighlights();
             SwitchTurn();
         });
     }
+    
+    private void TryPlaceCapturedUnit(Tile tile)
+    {
+        bool isValidTrap =
+            (_currentPlayer == PlayerType.Player1 && tile.Type == TileType.Trap_Player1) ||
+            (_currentPlayer == PlayerType.Player2 && tile.Type == TileType.Trap_Player2);
 
+        if (!isValidTrap) return;
+        if (tile.CurrentUnitСontroller != null) return;
+
+        CapturedZone zone = _currentPlayer == PlayerType.Player1
+            ? _capturedZonePlayer1
+            : _capturedZonePlayer2;
+
+        zone.RemoveCapturedUnit(_selectedUnit);
+
+        //_selectedUnit.ReleaseFromCapture(tile, _currentPlayer);
+        _selectedUnit.PlaceInTrap(_currentPlayer,tile);
+
+        tile.SetUnit(_selectedUnit);
+        _selectedUnit.transform.position = tile.transform.position;
+
+        _board.ClearHighlights();
+        SwitchTurn();
+    }
     // ================= MOVES =================
 
-    private void ShowMoves(UnitСontroller unit)
+    private void ShowMoves(UnitController unit)
     {
         _board.ClearHighlights();
 
@@ -98,41 +179,30 @@ public class GameController : MonoBehaviour
         foreach (var tile in _movementSystem.GetPossibleMoves(unit)) 
             tile.Highlight(true);
     }
-
-    private List<Tile> GetPossibleMoves(UnitСontroller unit)
-    {
-        var result = new List<Tile>();
-
-        foreach (var n in unit.CurrentTile.Neighbors)
-        {
-            if (n.CurrentUnitСontroller == null || n.CurrentUnitСontroller.Owner != unit.Owner)
-                result.Add(n);
-        }
-
-        return result;
-    }
-
+    
     // ================= GAME FLOW =================
 
-    private void SwitchTurn()
+    public void SwitchTurn()
     {
         _selectedUnit = null;
+        _board.ClearHighlights();
 
-        _currentPlayer = _currentPlayer == PlayerType.Player1
-            ? PlayerType.Player2
+        _currentPlayer = _currentPlayer == PlayerType.Player1 
+            ? PlayerType.Player2 
             : PlayerType.Player1;
+
+        if (_gameMode == GameMode.PvE && _currentPlayer == PlayerType.Player2 && _botAI != null)
+        {
+            _botAI.StartBotTurn();
+        }
+        //_turnController.EndTurn();
+        OnTurnChanged?.Invoke(_currentPlayer);
     }
+    
 
-    private void ApplyTrapEffect(UnitСontroller unit, Tile tile)
-    {
-        bool weakened =
-            (tile.Type == TileType.Trap_Player1 && unit.Owner == PlayerType.Player2) ||
-            (tile.Type == TileType.Trap_Player2 && unit.Owner == PlayerType.Player1);
+    public List<UnitController> GetAllUnits() => _allUnits;
 
-        unit.SetWeakened(weakened);
-    }
-
-    private void CheckForWin(UnitСontroller unit, Tile tile)
+    public void CheckForWin(UnitController unit, Tile tile)
     {
         if ((tile.Type == TileType.Base_Player1 && unit.Owner == PlayerType.Player2) ||
             (tile.Type == TileType.Base_Player2 && unit.Owner == PlayerType.Player1))

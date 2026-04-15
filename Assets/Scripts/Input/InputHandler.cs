@@ -24,14 +24,14 @@ public class InputHandler : MonoBehaviour
 
         RaycastHit2D[] hits = Physics2D.RaycastAll(mouseWorldPos, Vector2.zero);
 
-        UnitСontroller clickedUnit = null;
+        UnitController clickedUnit = null;
         Tile clickedTile = null;
 
         foreach (var hit in hits)
         {
             if (((1 << hit.collider.gameObject.layer) & _unitLayer) != 0)
             {
-                clickedUnit = hit.collider.GetComponent<UnitСontroller>();
+                clickedUnit = hit.collider.GetComponent<UnitController>();
             }
 
             if (((1 << hit.collider.gameObject.layer) & _tileLayer) != 0)

@@ -10,7 +10,7 @@ public class Board : MonoBehaviour
     [Header("Зміщення сітки")]
     [SerializeField] private Vector2Int _boardOffset = new Vector2Int(-3, -4);
 
-    [Header("Всі тайли на сцені")]
+     public Tile[] Titles => _tilesList;
     [SerializeField] private Tile[] _tilesList;
 
     private Tile[,] _tiles;

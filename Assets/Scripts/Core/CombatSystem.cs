@@ -11,7 +11,7 @@ public class CombatSystem
         _p2Zone = p2;
     }
 
-    public CombatResult Resolve(UnitСontroller attacker, UnitСontroller defender)
+    public CombatResult Resolve(UnitController attacker, UnitController defender)
     {
         if (attacker == null || defender == null)
             return CombatResult.None;
@@ -35,7 +35,7 @@ public class CombatSystem
         }
     }
 
-    private void Capture(UnitСontroller unit, PlayerType captor)
+    /*private void Capture(UnitСontroller unit, PlayerType captor)
     {
         if (unit == null) return;
 
@@ -43,9 +43,21 @@ public class CombatSystem
         zone.AddCapturedUnit(unit);
 
         Debug.Log($"[CAPTURE] {unit.Type} -> {captor}");
+    }*/
+    
+    private void Capture(UnitController unit, PlayerType captor)
+    {
+        if (unit == null) return;
+
+        unit.SetCaptured(captor); // 🔥 ВАЖЛИВО
+
+        CapturedZone zone = captor == PlayerType.Player1 ? _p1Zone : _p2Zone;
+        zone.AddCapturedUnit(unit);
+
+        Debug.Log($"[CAPTURE] {unit.Type} -> {captor}");
     }
 
-    private bool CanCapture(UnitСontroller attacker, UnitСontroller target)
+    private bool CanCapture(UnitController attacker, UnitController target)
     {
         if (attacker == null || target == null)
             return false;

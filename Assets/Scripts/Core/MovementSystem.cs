@@ -21,7 +21,7 @@ public class MovementSystem
     // =========================
     // 🔥 PUBLIC MOVE
     // =========================
-    public bool Move(UnitСontroller unit, Tile targetTile, System.Action onMoveComplete)
+    public bool Move(UnitController unit, Tile targetTile, System.Action onMoveComplete)
     {
         var fromTile = _board.GetTile(unit.Position);
 
@@ -54,19 +54,33 @@ public class MovementSystem
     }
 
     // =========================
-    // 🔥 MOVEMENT RULES API
-    // =========================
-    public List<Tile> GetPossibleMoves(UnitСontroller unit)
+// 🔥 MOVEMENT RULES API
+// =========================
+    public List<Tile> GetPossibleMoves(UnitController unit)
     {
         var result = new List<Tile>();
 
-        foreach (var n in unit.CurrentTile.Neighbors)
+        // Якщо юніт в пастці або захоплений — не може рухатись
+        if (unit.State == UnitState.InTrap || unit.State == UnitState.Captured)
+            return result;
+
+        // Захист від null
+        if (unit.CurrentTile == null)
+            return result;
+
+        // Звичайні кроки на 1 клітинку
+        if (unit.State == UnitState.Board)
         {
-            if (CanStep(unit, n))
-                result.Add(n);
+            foreach (var neighbor in unit.CurrentTile.Neighbors)
+            {
+                if (CanStep(unit, neighbor))
+                {
+                    result.Add(neighbor);
+                }
+            }
         }
 
-        // 🦁 Lion jump
+        // Спеціальна здатність Лева — стрибок через воду
         if (unit.Type == UnitType.Lion)
         {
             AddLionJumps(unit, result);
@@ -75,34 +89,43 @@ public class MovementSystem
         return result;
     }
 
-    // =========================
-    // 🔥 CORE RULES
-    // =========================
-    private bool CanStep(UnitСontroller unit, Tile tile)
+    private bool CanStep(UnitController unit, Tile tile)
     {
-        if (tile == null) return false;
+        if (tile == null) 
+            return false;
 
-        // ❌ не можна на своїх
-        if (tile.CurrentUnitСontroller != null &&
+        // 1. Не можна ставати на своїх юнітів
+        if (tile.CurrentUnitСontroller != null && 
             tile.CurrentUnitСontroller.Owner == unit.Owner)
             return false;
 
-        // 🌊 ВОДА — СПЕЦПРАВИЛА
+        // 2. НЕ МОЖНА ставати на свою базу!
+        if (IsOwnBase(unit.Owner, tile.Type))
+            return false;
+
+        // 3. Вода — тільки мишка може ступати
         if (tile.Type == TileType.Water)
         {
-            // 🐭 тільки миша може ходити по воді
-            if (unit.Type == UnitType.Mouse)
-                return true;
-
-            return false; // всі інші заборонені
+            return unit.Type == UnitType.Mouse;
         }
 
+        // 4. Всі інші тайли дозволені (включаючи чужу базу — це і є перемога)
         return true;
+    }
+
+    /// <summary>
+    /// Перевіряє, чи це база поточного гравця
+    /// </summary>
+    private bool IsOwnBase(PlayerType owner, TileType tileType)
+    {
+        return (owner == PlayerType.Player1 && tileType == TileType.Base_Player1) ||
+               (owner == PlayerType.Player2 && tileType == TileType.Base_Player2);
     }
     // =========================
     // 🦁 LION JUMP LOGIC
     // =========================
-    private void AddLionJumps(UnitСontroller unit, List<Tile> result)
+    // =========================
+    private void AddLionJumps(UnitController unit, List<Tile> result)
     {
         foreach (var dir in _directions)
         {
@@ -111,7 +134,7 @@ public class MovementSystem
 
             while (_board.IsInside(pos))
             {
-                var tile = _board.GetTile(pos);
+                Tile tile = _board.GetTile(pos);
 
                 if (tile.Type == TileType.Water)
                 {
@@ -120,12 +143,14 @@ public class MovementSystem
                     continue;
                 }
 
+                // Досягли суші після води
                 if (crossedWater && CanStep(unit, tile))
                 {
                     if (!result.Contains(tile))
                         result.Add(tile);
                 }
 
+                // Завжди зупиняємося після першої суші (не можна стрибати через кілька ділянок води + суші)
                 break;
             }
         }

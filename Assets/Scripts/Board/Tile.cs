@@ -7,7 +7,7 @@ public class Tile : MonoBehaviour
     [Header("Тип тайла")]
     public TileType Type;
 
-    public UnitСontroller CurrentUnitСontroller { get; private set; }
+    public UnitController CurrentUnitСontroller { get; private set; }
 
     [SerializeField] private GameObject _highlightObject;
     [SerializeField] private SpriteRenderer _trapSprite;
@@ -42,14 +42,13 @@ public class Tile : MonoBehaviour
         Debug.Log($"Tile {name} → Logical position: {Position}");
     }
 
-    public void SetUnit(UnitСontroller unit)
+    public void SetUnit(UnitController unit)
     {
         CurrentUnitСontroller = unit;
 
         if (unit != null)
         {
-            unit.Position = Position;
-            unit.CurrentTile = this;           // важливо!
+            unit.SetTile(this); // 🔥 тільки через метод!
             UpdateVisualForTrap();
         }
         else
@@ -77,7 +76,7 @@ public class Tile : MonoBehaviour
             _trapSprite.color = _originalColor;
     }
 
-    public bool IsWalkable(UnitСontroller unit)
+    public bool IsWalkable(UnitController unit)
     {
         // Не можна заходити на свою базу
         if ((Type == TileType.Base_Player1 && unit.Owner == PlayerType.Player1) ||

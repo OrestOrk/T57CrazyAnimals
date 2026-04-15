@@ -9,12 +9,12 @@ public class CapturedZone : MonoBehaviour
     [SerializeField] private float _spacing = 1.2f;                // Відстань між фігурами по X
     [SerializeField] private float _yOffset = -0.5f;               // Невелике зміщення по Y (для краси)
 
-    private readonly List<UnitСontroller> _capturedUnits = new List<UnitСontroller>();
+    private readonly List<UnitController> _capturedUnits = new List<UnitController>();
 
     /// <summary>
     /// Додає захоплену фігуру в зону і відразу розміщує її
     /// </summary>
-    public void AddCapturedUnit(UnitСontroller unitСontroller)
+    public void AddCapturedUnit(UnitController unitСontroller)
     {
         if (unitСontroller == null) return;
 
@@ -27,7 +27,7 @@ public class CapturedZone : MonoBehaviour
     /// <summary>
     /// Видаляє фігуру зі списку захоплених (коли гравець ставить її назад у ловушку/паску)
     /// </summary>
-    public void RemoveCapturedUnit(UnitСontroller unitСontroller)
+    public void RemoveCapturedUnit(UnitController unitСontroller)
     {
         if (unitСontroller == null) return;
 
@@ -43,7 +43,7 @@ public class CapturedZone : MonoBehaviour
     {
         for (int i = 0; i < _capturedUnits.Count; i++)
         {
-            UnitСontroller unitСontroller = _capturedUnits[i];
+            UnitController unitСontroller = _capturedUnits[i];
 
             // Розраховуємо позицію: чим більший індекс — тим лівіше
             float xOffset = -i * _spacing;
@@ -60,7 +60,7 @@ public class CapturedZone : MonoBehaviour
     /// <summary>
     /// Повертає список захоплених фігур (для GameController)
     /// </summary>
-    public IReadOnlyList<UnitСontroller> GetCapturedUnits()
+    public IReadOnlyList<UnitController> GetCapturedUnits()
     {
         return _capturedUnits.AsReadOnly();
     }
