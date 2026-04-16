@@ -1,7 +1,9 @@
+using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Random = UnityEngine.Random;
 
 public class BotAI : MonoBehaviour
 {
@@ -12,16 +14,19 @@ public class BotAI : MonoBehaviour
     private MovementSystem _movementSystem;
     private bool _isThinking;
 
+    private Coroutine _botTurn;
+
     public void Initialize(GameController gameController, MovementSystem movementSystem)
     {
         _gameController = gameController;
         _movementSystem = movementSystem;
+        _gameController.OnGameOver += StopBot;
     }
 
     public void StartBotTurn()
     {
         if (_isThinking || _gameController == null) return;
-        StartCoroutine(BotTurnCoroutine());
+       _botTurn =  StartCoroutine(BotTurnCoroutine());
     }
 
     private IEnumerator BotTurnCoroutine()
@@ -171,5 +176,13 @@ public class BotAI : MonoBehaviour
         Debug.Log($"Bot difficulty set to: {difficulty}");
     }
 
+    private void StopBot(string winner)
+    {
+        if (_botTurn != null)
+        {
+            StopCoroutine(_botTurn);
+            _botTurn = null;
+        }
+    }
     public BotDifficulty Difficulty => _difficulty;
 }

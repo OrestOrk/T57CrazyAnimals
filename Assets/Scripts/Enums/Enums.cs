@@ -46,3 +46,9 @@ public enum GameMode
     PvP,
     PvE
 }
+
+public enum GameState
+{
+    Menu,
+    Battle,
+}

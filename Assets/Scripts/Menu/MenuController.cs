@@ -24,6 +24,11 @@ public class MenuController : MonoBehaviour
         BindButtons();
     }
 
+    public void OpenMenu()
+    {
+        mainMenuPanel.SetActive(true);
+    }
+
     private void BindButtons()
     {
         // Головне меню
@@ -50,13 +55,16 @@ public class MenuController : MonoBehaviour
     {
         gameController.SetGameMode(GameMode.PvP);
         CloseAllMenus();
+        
+        gameController.StartGame();
     }
 
     private void OnBotSelected(BotDifficulty difficulty)
     {
         botController.SetDifficulty(difficulty);
         gameController.SetGameMode(GameMode.PvE);
-
+        
+        gameController.StartGame();
         CloseAllMenus();
     }
 

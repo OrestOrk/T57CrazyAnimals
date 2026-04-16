@@ -12,6 +12,11 @@ public class InputHandler : MonoBehaviour
 
     private void Update()
     {
+        if (_gameController.GameState != GameState.Battle)
+        {
+            return;
+        }
+        
         if (Input.GetMouseButtonDown(0)) // Ліва кнопка миші
         {
             HandleClick();

@@ -39,7 +39,7 @@ public class Tile : MonoBehaviour
             _originalColor = sr.color;
         }
 
-        Debug.Log($"Tile {name} → Logical position: {Position}");
+        //Debug.Log($"Tile {name} → Logical position: {Position}");
     }
 
     public void SetUnit(UnitController unit)

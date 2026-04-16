@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System;
 public class GameController : MonoBehaviour
 {
+    public event Action<string> OnGameOver;
     public static event Action<PlayerType> OnTurnChanged;
     [Header("Board")]
     [SerializeField] private Board _board;
@@ -13,18 +14,21 @@ public class GameController : MonoBehaviour
 
     [Header("Game Mode & Bot")]
     [SerializeField] private GameMode _gameMode = GameMode.PvP;
-    [SerializeField] private BotAI _botAI;                    // ← присвой в Inspector
+    [SerializeField] private BotAI _botAI;               
 
+    public GameState GameState => _gameState;
+    
     private readonly List<UnitController> _allUnits = new();
 
     private PlayerType _currentPlayer = PlayerType.Player1;
+    private GameState _gameState = GameState.Menu;
+    
     private UnitController _selectedUnit;
     
     private CombatSystem _combatSystem;
     private MovementSystem _movementSystem;
 
-    private bool _isBotThinking; // на всяк випадок
-
+    private bool _isBotThinking; 
     private void Awake()
     {
         _allUnits.AddRange(FindObjectsOfType<UnitController>());
@@ -42,6 +46,12 @@ public class GameController : MonoBehaviour
         if (_botAI != null)
             _botAI.Initialize(this, _movementSystem);
 
+        ResetGame();
+    }
+
+    public void StartGame()
+    {
+        _gameState = GameState.Battle;
         ResetGame();
     }
 
@@ -208,6 +218,8 @@ public class GameController : MonoBehaviour
             (tile.Type == TileType.Base_Player2 && unit.Owner == PlayerType.Player1))
         {
             Debug.Log($"WIN: {unit.Owner}");
+            OnGameOver?.Invoke($"{unit.Owner}");
+            _gameState = GameState.Menu;
         }
     }
 }
