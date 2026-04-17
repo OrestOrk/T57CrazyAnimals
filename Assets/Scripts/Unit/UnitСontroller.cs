@@ -134,7 +134,7 @@ public class UnitController : MonoBehaviour
         transform.position = _initialTile.transform.position;
         transform.localScale = Vector3.one;
 
-        Debug.Log($"RESET {name} -> Owner: {Owner}");
+       // Debug.Log($"RESET {name} -> Owner: {Owner}");
     }
     
     // В класі UnitController додай:

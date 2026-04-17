@@ -1,6 +1,3 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,14 +29,15 @@ public class InfoWindow : BaseWindow
         _content[_contentIndex].SetActive(true);
         
         Open();
-        //Audio
+        
+        AudioController.Instance.PlayButtonSound();
     }
     
     private void HandleClose()
     {
         Close();
         //Close
-        //audio
+        AudioController.Instance.PlayButtonSound();
     }
     
     private void Previous()
@@ -55,6 +53,7 @@ public class InfoWindow : BaseWindow
             _content[i].SetActive(i == _contentIndex);
         }
         //audio
+        AudioController.Instance.PlayButtonSound();
     }
 
     private void Next()
@@ -71,7 +70,7 @@ public class InfoWindow : BaseWindow
             _content[i].SetActive(i == _contentIndex);
         }
         
-        //audio
+        AudioController.Instance.PlayButtonSound();
     }
 
     private void CloseAll()

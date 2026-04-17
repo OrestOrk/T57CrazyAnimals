@@ -34,12 +34,14 @@ public class SettingsView : BaseWindow
         UpdateToggles();
         base.Open(); 
         //Тут можна додати відтворення звуку відкриття вікна
+        AudioController.Instance.PlayButtonSound();
     }
 
     public  void Close()
     {
         base.Close();
         // Тут можна додати звук закриття
+        AudioController.Instance.PlayButtonSound();
     }
 
     private void UpdateToggles()

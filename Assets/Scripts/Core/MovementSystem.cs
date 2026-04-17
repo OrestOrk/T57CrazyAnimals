@@ -28,13 +28,16 @@ public class MovementSystem
         // === БІЙ ===
         if (targetTile.CurrentUnitСontroller != null)
         {
+            AudioController.Instance.PlayAttackClip();
+            
             var enemy = targetTile.CurrentUnitСontroller;
 
             var result = _combat.Resolve(unit, enemy);
-
+            
             if (result == CombatResult.DefenderWins)
             {
                 fromTile.SetUnit(null);
+                targetTile.PlayAttackEffect();
                 onMoveComplete?.Invoke();
                 return false;
             }

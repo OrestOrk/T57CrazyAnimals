@@ -100,10 +100,12 @@ public class GameController : MonoBehaviour
         if (unit.State == UnitState.Captured)
         {
             ShowTrapPlacement(unit);
+            AudioController.Instance.PlaySelectedUnitClip();
         }
         else
         {
             ShowMoves(unit);
+            AudioController.Instance.PlaySelectedUnitClip();
         }
 
         unit.UnitSelected();
@@ -152,6 +154,8 @@ public class GameController : MonoBehaviour
 
             _board.ClearHighlights();
             SwitchTurn();
+            
+            AudioController.Instance.PlayMovementClip();
         });
     }
     
@@ -219,7 +223,14 @@ public class GameController : MonoBehaviour
         {
             Debug.Log($"WIN: {unit.Owner}");
             OnGameOver?.Invoke($"{unit.Owner}");
-            _gameState = GameState.Menu;
+            GameOver();
+            
+            AudioController.Instance.PlayGameOverClip();
         }
+    }
+
+    public void GameOver()
+    {
+        _gameState = GameState.Menu;
     }
 }

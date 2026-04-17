@@ -33,17 +33,9 @@ public class CombatSystem
             Capture(attacker, defenderOwner);
             return CombatResult.DefenderWins;
         }
+        
     }
-
-    /*private void Capture(UnitСontroller unit, PlayerType captor)
-    {
-        if (unit == null) return;
-
-        CapturedZone zone = captor == PlayerType.Player1 ? _p1Zone : _p2Zone;
-        zone.AddCapturedUnit(unit);
-
-        Debug.Log($"[CAPTURE] {unit.Type} -> {captor}");
-    }*/
+    
     
     private void Capture(UnitController unit, PlayerType captor)
     {

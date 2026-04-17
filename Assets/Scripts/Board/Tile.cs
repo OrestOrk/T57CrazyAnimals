@@ -16,6 +16,7 @@ public class Tile : MonoBehaviour
     private GameController _gameController;
 
     public Vector2Int Position { get; private set; }
+    [SerializeField] private ParticleSystem _attackEffect;
 
     // Список сусідніх тайлів (горизонталь + вертикаль)
     public List<Tile> Neighbors { get; private set; } = new List<Tile>();
@@ -105,6 +106,11 @@ public class Tile : MonoBehaviour
         
     }
 
+    public void PlayAttackEffect()
+    {
+        _attackEffect.Play();
+    }
+    
     private void OnMouseDown()
     {
         _gameController?.OnTileClicked(this);

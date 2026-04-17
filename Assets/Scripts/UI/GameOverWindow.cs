@@ -33,70 +33,23 @@ public class GameOverWindow : BaseWindow
 
     private void HandleShow(string winner)
     {
-        // Просто викликаємо метод Show, він сам знає про затримку
-        //Show(winner);
         winnerText.text = winner;
         Open();
     }
 
-    /*public void Show(string winnerName)
-    {
-        gameOverPanel.SetActive(true);
-        winnerText.text = $"{winnerName} WINS!";
-
-        // Скидаємо стан перед анімацією
-        canvasGroup.alpha = 0f;
-        panelContent.localScale = Vector3.zero;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-
-        // Анімація появи з затримкою
-        // .SetDelay(showDelay) — додає паузу перед початком
-        canvasGroup.DOFade(1f, duration)
-            .SetDelay(showDelay)
-            .SetUpdate(true);
-
-        panelContent.DOScale(1f, duration)
-            .SetDelay(showDelay)
-            .SetEase(showEase)
-            .SetUpdate(true)
-            .OnComplete(() => {
-                // Зупиняємо час лише ПІСЛЯ того, як вікно повністю з'явилося
-                Time.timeScale = 0f;
-                canvasGroup.interactable = true;
-                canvasGroup.blocksRaycasts = true;
-            });
-    }
-    
-    public void Hide(System.Action onComplete = null)
-    {
-        Time.timeScale = 1f;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-
-        // Анімація зникнення
-        canvasGroup.DOFade(0f, duration).SetUpdate(true);
-        panelContent.DOScale(0f, duration)
-            .SetEase(Ease.InBack)
-            .SetUpdate(true)
-            .OnComplete(() => {
-                gameOverPanel.SetActive(false);
-                onComplete?.Invoke();
-            });
-    }*/
 
     private void RestartGame()
     {
-       // Hide(() => _gameController.StartGame());
         Close(()=> _gameController.StartGame());
         //Audio
+        AudioController.Instance.PlayButtonSound();
     }
 
     private void BackToMainMenu()
     {
-        //Hide(() => _menuController.OpenMenu());
         Close(() => _menuController.OpenMenu());
         //Audio
+        AudioController.Instance.PlayButtonSound();
     }
 
     private void OnDestroy()

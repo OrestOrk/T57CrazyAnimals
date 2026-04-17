@@ -32,6 +32,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 604231116364629558}
+  - {fileID: 4257448046740740093}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1372583496176449899
@@ -49,6 +50,7 @@ MonoBehaviour:
   Type: 0
   _highlightObject: {fileID: 6887202282704591108}
   _trapSprite: {fileID: 0}
+  _attackEffect: {fileID: 4257448046740740035}
 --- !u!61 &6207469764311467611
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -178,3 +180,90 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1001 &6233352703863986083
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4499475581827903308}
+    m_Modifications:
+    - target: {fileID: 7895987943349747805, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: clearBehavior
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747807, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_SortingOrder
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747808, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: looping
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747808, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747808, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: startDelay.scalar
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895987943349747809, guid: 979c3739636960943b3291a0994e367e, type: 3}
+      propertyPath: m_Name
+      value: CFXR3 Hit Misc F Smoke Only
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 979c3739636960943b3291a0994e367e, type: 3}
+--- !u!198 &4257448046740740035 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 7895987943349747808, guid: 979c3739636960943b3291a0994e367e, type: 3}
+  m_PrefabInstance: {fileID: 6233352703863986083}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4257448046740740093 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7895987943349747806, guid: 979c3739636960943b3291a0994e367e, type: 3}
+  m_PrefabInstance: {fileID: 6233352703863986083}
+  m_PrefabAsset: {fileID: 0}
