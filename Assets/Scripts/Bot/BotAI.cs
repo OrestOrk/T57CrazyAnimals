@@ -1,188 +1,422 @@
-using System;
-using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using Random = UnityEngine.Random;
+
+public class BotMove
+{
+    public UnitController Unit;
+    public Tile Tile;
+
+    public BotMove(UnitController unit, Tile tile)
+    {
+        Unit = unit;
+        Tile = tile;
+    }
+}
+
+public static class BattleUtility
+{
+    public static bool CanCapture(UnitController attacker, UnitController defender)
+    {
+        if (attacker == null || defender == null)
+            return false;
+
+        // =========================================
+        // SPECIAL RULES
+        // =========================================
+
+        // Mouse може з'їсти Elephant
+        if (attacker.Type == UnitType.Mouse &&
+            defender.Type == UnitType.Elephant)
+        {
+            return true;
+        }
+
+        // Elephant НЕ може з'їсти Mouse
+        if (attacker.Type == UnitType.Elephant &&
+            defender.Type == UnitType.Mouse)
+        {
+            return false;
+        }
+
+        // =========================================
+        // NORMAL RULES
+        // =========================================
+
+        return GetStrength(attacker) >= GetStrength(defender);
+    }
+
+    public static int GetStrength(UnitController unit)
+    {
+        return unit.Type switch
+        {
+            UnitType.Mouse => 1,
+            UnitType.Cat => 2,
+            UnitType.Dog => 3,
+            UnitType.Wolf => 4,
+            UnitType.Leopard => 5,
+            UnitType.Tiger => 6,
+            UnitType.Lion => 7,
+            UnitType.Elephant => 8,
+            _ => 0
+        };
+    }
+}
 
 public class BotAI : MonoBehaviour
 {
-    [Header("Bot Settings")]
-    [SerializeField] private BotDifficulty _difficulty = BotDifficulty.Easy;
+    [Header("Settings")]
+    [SerializeField] private BotDifficulty _difficulty;
 
     private GameController _gameController;
     private MovementSystem _movementSystem;
+    private Board _board;
+
     private bool _isThinking;
 
-    private Coroutine _botTurn;
-
-    public void Initialize(GameController gameController, MovementSystem movementSystem)
+    private Tile _lastPlayerTile;
+    private UnitController _lastPlayerUnit;
+    private UnitController _lastMovedUnit;
+    
+    public void Initialize(
+        GameController gameController,
+        MovementSystem movementSystem,
+        Board board)
     {
         _gameController = gameController;
         _movementSystem = movementSystem;
+        _board = board;
+
         _gameController.OnGameOver += StopBot;
+    }
+
+    public void SetDifficulty(BotDifficulty difficulty)
+    {
+        _difficulty = difficulty;
+
+        Debug.Log($"Bot difficulty set to: {difficulty}");
+    }
+    
+    public void RegisterPlayerMove(UnitController unit, Tile tile)
+    {
+        _lastPlayerUnit = unit;
+        _lastPlayerTile = tile;
     }
 
     public void StartBotTurn()
     {
-        if (_isThinking || _gameController == null) return;
-       _botTurn =  StartCoroutine(BotTurnCoroutine());
+        if (_isThinking)
+            return;
+
+        StartCoroutine(BotTurnCoroutine());
     }
 
     private IEnumerator BotTurnCoroutine()
     {
         _isThinking = true;
-        float _thinkDelay = Random.Range(0.5f, 3f);
-        yield return new WaitForSeconds(_thinkDelay);
 
-        if (_difficulty == BotDifficulty.Easy)
-            MakeRandomMove();
-        else
-            MakeSmartMove();   // Medium або Hard
+        yield return new WaitForSeconds(Random.Range(0.5f, 1.5f));
+
+        switch (_difficulty)
+        {
+            case BotDifficulty.Easy:
+                MakeRandomMove();
+                break;
+
+            case BotDifficulty.Medium:
+                MakeSmartMove(false);
+                break;
+
+            case BotDifficulty.Hard:
+                MakeSmartMove(true);
+                break;
+        }
 
         _isThinking = false;
+
         _gameController.SwitchTurn();
     }
 
-    // ====================== EASY BOT ======================
+    // =====================================================
+    // EASY
+    // =====================================================
+
     private void MakeRandomMove()
     {
-        var botUnits = GetBotUnits();
-        if (botUnits.Count == 0) return;
+        var allMoves = GetAllPossibleMoves();
 
-        var unit = botUnits[Random.Range(0, botUnits.Count)];
-        var moves = _movementSystem.GetPossibleMoves(unit);
+        if (allMoves.Count == 0)
+            return;
 
-        if (moves.Count == 0) return;
+        var move = allMoves[Random.Range(0, allMoves.Count)];
 
-        var chosenTile = moves[Random.Range(0, moves.Count)];
-
-        ExecuteMove(unit, chosenTile);
+        ExecuteMove(move.Unit, move.Tile);
     }
 
-    // ====================== SMART BOT (Medium / Hard) ======================
-    private void MakeSmartMove()
+    // =====================================================
+    // SMART
+    // =====================================================
+
+    private void MakeSmartMove(bool hardMode)
     {
-        var botUnits = GetBotUnits();
-        if (botUnits.Count == 0) return;
+        var allMoves = GetAllPossibleMoves();
 
-        // Шукаємо найкращий хід серед усіх можливих
-        float bestScore = -999f;
-        UnitController bestUnit = null;
-        Tile bestTile = null;
-
-        foreach (var unit in botUnits)
+        if (allMoves.Count == 0)
         {
-            var possibleMoves = _movementSystem.GetPossibleMoves(unit);
+            MakeRandomMove();
+            return;
+        }
 
-            foreach (var tile in possibleMoves)
+        List<BotMove> bestMoves = new();
+
+        float bestScore = float.MinValue;
+
+        foreach (var move in allMoves)
+        {
+            float score = EvaluateMove(move, hardMode);
+
+            if (score > bestScore)
             {
-                float score = EvaluateMove(unit, tile);
+                bestScore = score;
 
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    bestUnit = unit;
-                    bestTile = tile;
-                }
+                bestMoves.Clear();
+                bestMoves.Add(move);
+            }
+            // додаємо всі майже рівноцінні ходи
+            else if (Mathf.Abs(score - bestScore) <= 15f)
+            {
+                bestMoves.Add(move);
             }
         }
 
-        if (bestUnit != null && bestTile != null)
+        if (bestMoves.Count > 0)
         {
-            ExecuteMove(bestUnit, bestTile);
+            BotMove chosenMove =
+                bestMoves[Random.Range(0, bestMoves.Count)];
+
+            ExecuteMove(chosenMove.Unit, chosenMove.Tile);
         }
         else
         {
-            // Якщо не знайшли хороших ходів — робимо випадковий
             MakeRandomMove();
         }
     }
 
-    /// <summary>
-    /// Оцінка ходу: чим вище — тим краще для бота
-    /// </summary>
-    private float EvaluateMove(UnitController unit, Tile targetTile)
+    private float EvaluateMove(BotMove move, bool hardMode)
     {
-        float score = 10f; // базова вартість ходу
+        float score = 0f;
 
-        // Бонус за рух ближче до чужої бази (проста евристика)
-        if (targetTile.Type == TileType.Base_Player1) // для бота Player2
-            score += 100f;
+        score += EvaluateAttack(move);
 
-        // Якщо на тайлі є ворожий юніт
-        if (targetTile.CurrentUnitСontroller != null)
+        score += EvaluateBasePressure(move);
+
+        score += EvaluateDefense(move);
+
+        score += EvaluateReaction(move);
+
+        if (hardMode)
         {
-            var enemy = targetTile.CurrentUnitСontroller;
+            score += EvaluateDanger(move);
+        }
+        
+        if (move.Unit == _lastMovedUnit)
+        {
+            score -= 80f;
+        }
+        
+        return score;
+    }
 
-            if (enemy.Owner != unit.Owner) // це ворог
-            {
-                int strengthDiff = GetUnitStrength(unit) - GetUnitStrength(enemy);
+    // =====================================================
+    // ATTACK
+    // =====================================================
 
-                if (strengthDiff > 0)
-                    score += 50f + strengthDiff * 10f;   // вигідно атакувати слабшого
-                else if (strengthDiff < 0)
-                    return -100f;                        // ← ЗАБОРОНЯЄМО атакувати сильнішого!
-                else
-                    score += 5f;                         // рівна сила — невеликий бонус
-            }
+    private float EvaluateAttack(BotMove move)
+    {
+        if (move.Tile.CurrentUnitСontroller == null)
+            return 0f;
+
+        var enemy = move.Tile.CurrentUnitСontroller;
+
+        if (enemy.Owner == move.Unit.Owner)
+            return -999f;
+
+        if (!BattleUtility.CanCapture(move.Unit, enemy))
+            return -500f;
+
+        int diff =
+            BattleUtility.GetStrength(move.Unit) -
+            BattleUtility.GetStrength(enemy);
+
+        return 150f + diff * 25f;
+    }
+
+    // =====================================================
+    // PUSH TO BASE
+    // =====================================================
+
+    private float EvaluateBasePressure(BotMove move)
+    {
+        Tile enemyBase = GetEnemyBase();
+
+        int distance =
+            Mathf.Abs(move.Tile.Position.x - enemyBase.Position.x) +
+            Mathf.Abs(move.Tile.Position.y - enemyBase.Position.y);
+
+        return (20 - distance) * 4f;
+    }
+
+    // =====================================================
+    // DEFENSE
+    // =====================================================
+
+    private float EvaluateDefense(BotMove move)
+    {
+        float score = 0f;
+
+        if (IsNearBotBase(move.Tile))
+        {
+            score += 80f;
+
+            score += BattleUtility.GetStrength(move.Unit) * 10f;
+        }
+
+        if (move.Tile.Type == TileType.Trap_Player2)
+        {
+            score += 120f;
         }
 
         return score;
     }
 
-    /// <summary>
-    /// Повертає силу юніта (чим більше число — тим сильніший)
-    /// Зміни під свої UnitType
-    /// </summary>
-    private int GetUnitStrength(UnitController unit)
+    // =====================================================
+    // PLAYER REACTION
+    // =====================================================
+
+    private float EvaluateReaction(BotMove move)
     {
-        return unit.Type switch
+        if (_lastPlayerTile == null)
+            return 0f;
+
+        int dist =
+            Mathf.Abs(move.Tile.Position.x - _lastPlayerTile.Position.x) +
+            Mathf.Abs(move.Tile.Position.y - _lastPlayerTile.Position.y);
+
+        return (10 - dist) * 5f;
+    }
+
+    // =====================================================
+    // DANGER
+    // =====================================================
+
+    private float EvaluateDanger(BotMove move)
+    {
+        if (CanBeKilled(move.Tile, move.Unit))
         {
-            UnitType.Mouse     => 1,
-            UnitType.Cat       => 2,
-            UnitType.Dog       => 3,
-            UnitType.Wolf      => 4,
-            UnitType.Leopard   => 5,
-            UnitType.Tiger     => 6,
-            UnitType.Lion      => 7,
-            UnitType.Elephant  => 8,
-            _ => 0
-        };
+            return -250f;
+        }
+
+        return 0f;
+    }
+
+    private bool CanBeKilled(Tile tile, UnitController myUnit)
+    {
+        var enemies = _gameController.GetAllUnits()
+            .Where(x => x.Owner == PlayerType.Player1)
+            .ToList();
+
+        foreach (var enemy in enemies)
+        {
+            var enemyMoves = _movementSystem.GetPossibleMoves(enemy);
+
+            foreach (var move in enemyMoves)
+            {
+                if (move != tile)
+                    continue;
+
+                if (BattleUtility.CanCapture(enemy, myUnit))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // =====================================================
+    // HELPERS
+    // =====================================================
+
+    private List<BotMove> GetAllPossibleMoves()
+    {
+        List<BotMove> moves = new();
+
+        var units = GetBotUnits();
+
+        foreach (var unit in units)
+        {
+            var possibleMoves =
+                _movementSystem.GetPossibleMoves(unit);
+
+            foreach (var tile in possibleMoves)
+            {
+                moves.Add(new BotMove(unit, tile));
+            }
+        }
+
+        return moves;
     }
 
     private List<UnitController> GetBotUnits()
     {
         return _gameController.GetAllUnits()
-            .Where(u => u != null &&
-                        u.Owner == PlayerType.Player2 &&
-                        u.State != UnitState.Captured &&
-                        u.State != UnitState.InTrap)
+            .Where(x =>
+                x != null &&
+                x.Owner == PlayerType.Player2 &&
+                x.State != UnitState.Captured)
             .ToList();
+    }
+
+    private Tile GetEnemyBase()
+    {
+        return _board.Titles
+            .FirstOrDefault(x =>
+                x.Type == TileType.Base_Player1);
+    }
+
+    private Tile GetBotBase()
+    {
+        return _board.Titles
+            .FirstOrDefault(x =>
+                x.Type == TileType.Base_Player2);
+    }
+
+    private bool IsNearBotBase(Tile tile)
+    {
+        Tile botBase = GetBotBase();
+
+        int dist =
+            Mathf.Abs(tile.Position.x - botBase.Position.x) +
+            Mathf.Abs(tile.Position.y - botBase.Position.y);
+
+        return dist <= 2;
     }
 
     private void ExecuteMove(UnitController unit, Tile tile)
     {
+        _lastMovedUnit = unit;
+
         _movementSystem.Move(unit, tile, () =>
         {
             _gameController.CheckForWin(unit, tile);
         });
     }
 
-    // ====================== Публічні методи ======================
-    public void SetDifficulty(BotDifficulty difficulty)
-    {
-        _difficulty = difficulty;
-        Debug.Log($"Bot difficulty set to: {difficulty}");
-    }
-
     private void StopBot(string winner)
     {
-        if (_botTurn != null)
-        {
-            StopCoroutine(_botTurn);
-            _botTurn = null;
-        }
+        StopAllCoroutines();
     }
-    public BotDifficulty Difficulty => _difficulty;
 }

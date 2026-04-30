@@ -44,7 +44,7 @@ public class GameController : MonoBehaviour
         InitializeAllUnits();
 
         if (_botAI != null)
-            _botAI.Initialize(this, _movementSystem);
+            _botAI.Initialize(this, _movementSystem,_board);
 
         ResetGame();
     }
@@ -149,13 +149,21 @@ public class GameController : MonoBehaviour
 
         _movementSystem.Move(_selectedUnit, tile, () =>
         {
-            //ApplyTrapEffect(_selectedUnit, tile);
             CheckForWin(_selectedUnit, tile);
 
+            // повідомляємо бота про останній хід гравця
+            if (_gameMode == GameMode.PvE &&
+                _currentPlayer == PlayerType.Player1 &&
+                _botAI != null)
+            {
+                _botAI.RegisterPlayerMove(_selectedUnit, tile);
+            }
+
             _board.ClearHighlights();
-            SwitchTurn();
-            
+
             AudioController.Instance.PlayMovementClip();
+
+            SwitchTurn();
         });
     }
     
