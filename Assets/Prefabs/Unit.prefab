@@ -165,14 +165,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _spriteRenderer: {fileID: 6786401690617082808}
   _animalIcons:
-  - {fileID: 21300000, guid: a56954e09858a43688ed03c3827602e4, type: 3}
-  - {fileID: 21300000, guid: d08fb22a19ae141b5a7f9de07ab6db77, type: 3}
-  - {fileID: 21300000, guid: 890164c6307a2427f81b0ecabfc8866f, type: 3}
-  - {fileID: 21300000, guid: 4400594de8ce94850b6b8f8863d02eed, type: 3}
-  - {fileID: 21300000, guid: 3cd637b01eab949ab85fd93800cd6190, type: 3}
-  - {fileID: 21300000, guid: 4d8cc6bd4567747b49c9fae475e98f60, type: 3}
-  - {fileID: 21300000, guid: 0d90f03c6e3464a309bda25a065d1c3f, type: 3}
-  - {fileID: 21300000, guid: cf22bb7987755465f9584c3824c6580d, type: 3}
+  - {fileID: 21300000, guid: d4b9118465f134c45a872f59f7acbab0, type: 3}
+  - {fileID: 21300000, guid: c413f475bb107485a80cc6df7f8f91e3, type: 3}
+  - {fileID: 21300000, guid: 2a21c53a4d45944bda2a127912c8689e, type: 3}
+  - {fileID: 21300000, guid: 0d0be0d8d0ac64bf08c48edde2651e20, type: 3}
+  - {fileID: 21300000, guid: 716aa9561458c473cad5d4f06fb0a1e1, type: 3}
+  - {fileID: 21300000, guid: 72ed4d191fb254997801ecd077710bec, type: 3}
+  - {fileID: 21300000, guid: a413fc102452b43bc869d0420b99cb05, type: 3}
+  - {fileID: 21300000, guid: efd7255ea7cd048498302dae5e9abd55, type: 3}
 --- !u!61 &7479424985607262500
 BoxCollider2D:
   m_ObjectHideFlags: 0
