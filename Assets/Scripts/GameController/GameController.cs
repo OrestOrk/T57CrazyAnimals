@@ -151,7 +151,14 @@ public class GameController : MonoBehaviour
         {
             CheckForWin(_selectedUnit, tile);
 
-            // повідомляємо бота про останній хід гравця
+            if (_gameState != GameState.Battle)
+                return;
+
+            CheckUnitsWinCondition();
+
+            if (_gameState != GameState.Battle)
+                return;
+
             if (_gameMode == GameMode.PvE &&
                 _currentPlayer == PlayerType.Player1 &&
                 _botAI != null)
@@ -235,6 +242,48 @@ public class GameController : MonoBehaviour
             
             AudioController.Instance.PlayGameOverClip();
         }
+    }
+    
+    private void CheckUnitsWinCondition()
+    {
+        bool player1Alive = HasAliveUnits(PlayerType.Player1);
+        bool player2Alive = HasAliveUnits(PlayerType.Player2);
+
+        if (!player1Alive)
+        {
+            Debug.Log("WIN: Player2");
+
+            OnGameOver?.Invoke($"{PlayerType.Player2}");
+            GameOver();
+
+            AudioController.Instance.PlayGameOverClip();
+        }
+        else if (!player2Alive)
+        {
+            Debug.Log("WIN: Player1");
+
+            OnGameOver?.Invoke($"{PlayerType.Player1}");
+            GameOver();
+
+            AudioController.Instance.PlayGameOverClip();
+        }
+    }
+    
+    private bool HasAliveUnits(PlayerType player)
+    {
+        foreach (var unit in _allUnits)
+        {
+            if (unit == null)
+                continue;
+
+            if (unit.Owner != player)
+                continue;
+
+            if (unit.State != UnitState.Captured)
+                return true;
+        }
+
+        return false;
     }
 
     public void GameOver()

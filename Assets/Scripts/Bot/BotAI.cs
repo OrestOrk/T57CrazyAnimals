@@ -79,6 +79,7 @@ public class BotAI : MonoBehaviour
     private Tile _lastPlayerTile;
     private UnitController _lastPlayerUnit;
     private UnitController _lastMovedUnit;
+    private Tile _lastMovedFromTile;
     
     public void Initialize(
         GameController gameController,
@@ -208,24 +209,62 @@ public class BotAI : MonoBehaviour
     {
         float score = 0f;
 
+        // =========================
+        // ATTACK
+        // =========================
+
         score += EvaluateAttack(move);
+
+        // =========================
+        // PUSH TO ENEMY BASE
+        // =========================
 
         score += EvaluateBasePressure(move);
 
+        // =========================
+        // DEFENSE
+        // =========================
+
         score += EvaluateDefense(move);
 
+        // =========================
+        // REACTION TO PLAYER
+        // =========================
+
         score += EvaluateReaction(move);
+
+        // =========================
+        // HARD MODE DANGER CHECK
+        // =========================
 
         if (hardMode)
         {
             score += EvaluateDanger(move);
         }
-        
+
+        // =========================
+        // AGGRESSION BONUS
+        // сильні юніти більше пушать
+        // =========================
+
+        score += BattleUtility.GetStrength(move.Unit) * 3f;
+
+        // =========================
+        // ANTI-SPAM
+        // =========================
+
+        // не любимо рухати одного й того ж юніта
         if (move.Unit == _lastMovedUnit)
         {
-            score -= 80f;
+            score -= 40f;
         }
-        
+
+        // сильний штраф за повернення назад
+        if (move.Tile == _lastMovedFromTile)
+        {
+            score -= 200f;
+        }
+
         return score;
     }
 
@@ -265,7 +304,21 @@ public class BotAI : MonoBehaviour
             Mathf.Abs(move.Tile.Position.x - enemyBase.Position.x) +
             Mathf.Abs(move.Tile.Position.y - enemyBase.Position.y);
 
-        return (20 - distance) * 4f;
+        float score = (20 - distance) * 10f;
+
+        // бонус якщо дуже близько
+        if (distance <= 2)
+        {
+            score += 150f;
+        }
+
+        // прям переможний хід
+        if (move.Tile == enemyBase)
+        {
+            score += 10000f;
+        }
+
+        return score;
     }
 
     // =====================================================
@@ -278,19 +331,18 @@ public class BotAI : MonoBehaviour
 
         if (IsNearBotBase(move.Tile))
         {
-            score += 80f;
+            score += 25f;
 
-            score += BattleUtility.GetStrength(move.Unit) * 10f;
+            score += BattleUtility.GetStrength(move.Unit) * 4f;
         }
 
         if (move.Tile.Type == TileType.Trap_Player2)
         {
-            score += 120f;
+            score += 35f;
         }
 
         return score;
     }
-
     // =====================================================
     // PLAYER REACTION
     // =====================================================
