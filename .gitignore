@@ -4,6 +4,7 @@
 #
 .utmp/
 /[Ll]ibrary/
+/[Te]est/
 /[Tt]emp/
 /[Oo]bj/
 /[Bb]uild/
