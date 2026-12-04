@@ -1,79 +1,107 @@
 # 🐾 Crazy Animals
 
-**Crazy Animals** is a turn-based tactical strategy game developed with Unity and C#. Control a team of animals, capture your opponent's units, defend your territory, and find a way to reach the enemy base!
+**Crazy Animals** is a turn-based tactical strategy game built with **Unity and C#**.
+
+Lead your team of animals into battle, capture enemy units, defend your territory, and find the perfect strategy to conquer your opponent's base!
 
 ## 🎮 Screenshots
 
-\<p align="center">   \<img src="screen1.png" width="80%" alt="Main Menu"/> \</p>
+Explore the game interface and see Crazy Animals in action.
 
-\<p align="center">   \<img src="screen2.png" width="80%" alt="Gameplay"/> \</p>
+### Main Menu
+![Main Menu](./screen1.png)
 
-\<p align="center">   \<img src="screen3.png" width="80%" alt="Battle"/> \</p>
+### Game Settings
+![Game Settings](./screen2.png)
 
-\<p align="center">   \<img src="screen4.png" width="80%" alt="Animal Capture System"/> \</p>
+### Game Information
+![Game Information](./screen3.png)
 
-\<p align="center">   \<img src="screen5.png" width="80%" alt="Game Over"/> \</p>
+### AI Difficulty Selection
+![AI Difficulty Selection](./screen4.png)
+
+### Gameplay
+![Gameplay](./screen5.png)
 
 ## ✨ Features
 
-- **Turn-Based Gameplay** – Strategic battles where players take turns moving their units.
-- **Animal Units** – Play with different animals, each having its own strength and abilities.
-- **Capture System** – Capture enemy animals and place them in your territory's traps.
-- **Special Combat Rules** – Unique interactions between animal types, including special Mouse vs. Elephant mechanics.
-- **Base Capture** – Win by reaching the opponent's base.
-- **Elimination Victory** – Win by capturing all enemy animals.
-- **AI Opponent** – Play against a computer-controlled opponent with multiple difficulty levels.
-- **Player vs Player** – Challenge another player locally.
+- **Turn-Based Strategy** – Take turns moving your animals and planning tactical attacks.
+- **Animal Units** – Different animal types with unique strength levels.
+- **Capture Mechanics** – Capture opponent's animals and place them in your territory's traps.
+- **Special Combat Rules** – Unique interactions between animal types, including the Mouse vs. Elephant rule.
+- **Base Invasion** – Reach the opponent's base to secure victory.
+- **Elimination System** – Win by capturing all living animals of your opponent.
+- **AI Opponent** – Challenge a computer-controlled player with multiple difficulty levels.
+- **Local Multiplayer** – Play against another player on the same device.
 
-## 🤖 AI System
+## 🤖 Artificial Intelligence
 
-The game features a custom AI opponent with three difficulty levels:
+Crazy Animals features a custom-built AI system designed to make strategic decisions based on the current game situation.
 
-- **Easy** – Makes random moves.
-- **Medium** – Evaluates possible moves using a scoring system.
-- **Hard** – Uses additional danger evaluation to avoid risky moves.
+Three difficulty levels are available:
 
-The AI considers several factors when choosing its moves:
+| Difficulty | Description |
+|---|---|
+| **Easy** | Selects moves randomly. |
+| **Medium** | Evaluates possible moves using a scoring system. |
+| **Hard** | Uses additional threat evaluation to avoid dangerous moves. |
 
-- Attack opportunities.
-- Distance to the enemy base.
-- Base defense.
-- Player movement reactions.
+The AI evaluates multiple factors when selecting a move:
+
+- Attack opportunities and capture potential.
+- Distance to the opponent's base.
+- Defensive positioning around its own base.
+- Player movement and tactical reactions.
 - Potential threats from enemy units.
+- Movement history to reduce repetitive decisions.
 
-## 🛠️ Technologies
+## ⚔️ Combat System
 
-- **Unity** – Game engine.
-- **C#** – Game logic and mechanics.
-- **DOTween** – UI animations and transitions.
-- **PlayerPrefs** – Local game settings and preferences.
+Each animal has its own strength value, which determines the outcome of most encounters.
 
-## 🏗️ Architecture
+The game also includes special combat interactions:
 
-The project follows a Controller–View approach, separating game logic from visual representation.
-
-Main gameplay systems include:
-
-- `GameController` – Controls the game flow, turns, and victory conditions.
-- `BotAI` – Handles AI decision-making.
-- `MovementSystem` – Calculates and executes unit movements.
-- `CombatSystem` – Handles combat and capturing mechanics.
-- `Board` – Manages the game board and tiles.
-- `UnitController` – Controls individual animal units.
+- A Mouse can capture an Elephant.
+- An Elephant cannot capture a Mouse.
+- Other encounters are determined by the animals' strength values.
 
 ## 🏆 Victory Conditions
 
-There are two ways to win:
+There are two ways to win a match:
 
 1. **Base Capture** – Move one of your animals onto the opponent's base.
 2. **Complete Elimination** – Capture all living animals belonging to your opponent.
 
-## 🚀 Development
+## 🏗️ Architecture
 
-This project was developed as a Unity game development project, focusing on turn-based gameplay, AI decision-making, tactical mechanics, and clean code organization.
+The project follows a **Controller–View architecture**, separating gameplay logic from visual representation.
+
+Main gameplay components:
+
+| Component | Responsibility |
+|---|---|
+| `GameController` | Game flow, turn management, and victory conditions. |
+| `BotAI` | AI decision-making and move evaluation. |
+| `MovementSystem` | Unit movement and possible move calculation. |
+| `CombatSystem` | Combat and unit capturing mechanics. |
+| `Board` | Board and tile management. |
+| `UnitController` | Individual animal unit control. |
+
+## 🛠️ Technologies
+
+- **Unity** – Game engine.
+- **C#** – Gameplay programming and game systems.
+- **DOTween** – UI animations and transitions.
+- **PlayerPrefs** – Local settings persistence.
+
+## 🚀 About the Project
+
+Crazy Animals is a game development project focused on combining turn-based tactical gameplay with custom AI decision-making.
+
+The project explores game architecture, gameplay systems, combat mechanics, and strategic algorithms in Unity.
 
 ---
 
-\<p align="center">
-&#x20; Made with ❤️ using Unity and C#
-\</p>
+<p align="center">
+  <b>Made with ❤️ using Unity and C#</b>
+</p>
